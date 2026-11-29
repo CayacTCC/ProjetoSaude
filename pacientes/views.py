@@ -12,9 +12,37 @@ from hospital.models import PlanoSaude
 def menu_vitrine(request):
     return render (request, 'index.html')
 
+from django.db.models import Q
+from hospital.models import Hospital
+
 @login_required(login_url='pagina_login')
 def menu_painel(request):
-    return render (request, 'menu2.html')
+    
+    paciente = Paciente.objects.filter(usuario=request.user).first()
+    
+    hospitais_para_voce = Hospital.objects.none()
+    if paciente and paciente.plano_de_saude:
+        hospitais_para_voce = Hospital.objects.filter(
+            Q(planos_aceitos=paciente.plano_de_saude) | Q(planos_aceitos__nome__icontains='SUS')
+        ).distinct()[:4]
+    else:
+        hospitais_para_voce = Hospital.objects.all()[:4]
+
+    cidades_baixada = [
+        'Santos', 'São Vicente', 'Praia Grande', 'Guarujá', 
+        'Bertioga', 'Peruíbe', 'Cubatão', 'Itanhaém', 'Mongaguá'
+    ]
+    
+    hospitais_por_cidade = {}
+    for cidade in cidades_baixada:
+        hospitais_por_cidade[cidade] = Hospital.objects.filter(cidade__iexact=cidade)
+
+    context = {
+        'paciente': paciente,
+        'hospitais_para_voce': hospitais_para_voce,
+        'hospitais_por_cidade': hospitais_por_cidade,
+    }
+    return render(request, 'menu2.html', context)
 
 def login_view(request):
     if request.method == "POST":

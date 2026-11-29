@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Início - Cayac Saúde</title>
+    <!-- Link para o CSS externo -->
     <link rel="stylesheet" href="{% static 'staticCSS/menu2.css' %}">
 
     <!-- Google Fonts -->
@@ -38,31 +39,68 @@
             <li><a href="{% url 'minhas_consultas' %}"><i class="fas fa-list-check"></i> Minhas Consultas</a></li>
         </ul>
     </nav>
+
     <main class="inicio-container">
         <section class="boas-vindas">
             <h1>Bem-vindo, {{ request.user.first_name|default:request.user.username }}!</h1>
-            <p>Confira os hospitais disponíveis na rede em Santos.</p>
+            <p>Confira os hospitais disponíveis na rede de acordo com o seu perfil e região.</p>
         </section>
 
-        <section class="servicos-grid">
-            <div class="card-servico">
-                <img src="{% static 'imagens/FachadaSantaCasa.jpeg' %}" alt="Santa Casa">
-                <h3>Santa Casa</h3>
-                <p>Avenida Doutor Cláudio Luiz da Costa, número 50, no bairro Jabaquara - Santos, SP.</p>
+        <!-- Seção: Para Você (Baseado no plano de saúde ou SUS) -->
+        {% if hospitais_para_voce %}
+        <section class="secao-para-voce" style="margin-bottom: 3rem;">
+            <h2 style="color: var(--primary-dark); font-size: 1.5rem; margin-bottom: 1.2rem;">
+                <i class="fas fa-star" style="color: #f39c12;"></i> Para Você 
+                {% if paciente.plano_de_saude %}(Aceitam {{ paciente.plano_de_saude.nome }}){% else %}(Rede Geral / SUS){% endif %}
+            </h2>
+            <div class="servicos-grid">
+                {% for hospital in hospitais_para_voce %}
+                <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" style="text-decoration: none; color: inherit;">
+                    <div class="card-servico">
+                        {% if hospital.imagem %}
+                            <img src="/{{ hospital.imagem }}" alt="{{ hospital.nome }}">
+                        {% else %}
+                            <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo padrão">
+                        {% endif %}
+                        <h3>{{ hospital.nome }}</h3>
+                        <p>{{ hospital.endereco }}</p>
+                    </div>
+                </a>
+                {% endfor %}
             </div>
-            <div class="card-servico">
-                <img src="{% static 'imagens/HospitalAnaCosta.jpeg' %}" alt="Ana Costa">
-                <h3>Ana Costa</h3>
-                <p>Rua Pedro Américo, 60, no bairro do Campo Grande - Santos, SP.</p>
-            </div>
-            <div class="card-servico">
-                <img src="{% static 'imagens/HospitalMontSerrat.jpg' %}" alt="Mont Serrat">
-                <h3>Mont Serrat</h3>
-                <p>Praça Correia de Mello, nº 33, Centro Histórico - Santos, SP.</p>
-            </div>
+        </section>
+        {% endif %}
+
+        <!-- Seção: Hospitais da Baixada Santista divididos por Município -->
+        <section class="hospitais-baixada">
+            <h2 style="color: var(--primary-dark); font-size: 1.8rem; margin-bottom: 2rem;">Hospitais da Baixada Santista</h2>
+            
+            {% for cidade, hospitais in hospitais_por_cidade.items %}
+                {% if hospitais %}
+                <div class="subsecao-cidade" style="margin-bottom: 2.5rem;">
+                    <h3 style="color: var(--primary-color); font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.4rem;">
+                        Hospitais de {{ cidade }}
+                    </h3>
+                    <div class="servicos-grid">
+                        {% for hospital in hospitais %}
+                        <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" style="text-decoration: none; color: inherit;">
+                            <div class="card-servico">
+                                {% if hospital.imagem %}
+                                    <img src="/{{ hospital.imagem }}" alt="{{ hospital.nome }}">
+                                {% else %}
+                                    <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo padrão">
+                                {% endif %}
+                                <h3>{{ hospital.nome }}</h3>
+                                <p>{{ hospital.endereco }}</p>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
         </section>
     </main>
 
 </body>
 </html>
-

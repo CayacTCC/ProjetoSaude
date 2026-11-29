@@ -39,13 +39,18 @@ def listar_hospitais_perto(request):
 
 @login_required(login_url='pagina_login')
 def detalhe_hospital(request, pk):
-    hospital = get_object_or_404(
-        Hospital.objects.prefetch_related(
-            'planos_aceitos',
-            'exames_disponiveis__exame_base__tipo'
-        ),
-        pk=pk,
-    )
-    return render(request, 'hospital/detalhe_hospital.html', {
+    hospital = get_object_or_404(Hospital, pk=pk)
+    
+    # Organiza os exames disponíveis do hospital agrupados por Tipo de Exame
+    exames_por_tipo = {}
+    for exame_esp in hospital.exames_disponiveis.all():
+        tipo_nome = exame_esp.exame_base.tipo.nome
+        if tipo_nome not in exames_por_tipo:
+            exames_por_tipo[tipo_nome] = []
+        exames_por_tipo[tipo_nome].append(exame_esp)
+
+    context = {
         'hospital': hospital,
-    })
+        'exames_por_tipo': exames_por_tipo,
+    }
+    return render(request, 'detalhe_hospital.html', context)

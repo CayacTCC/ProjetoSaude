@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Preenche Rua, Bairro, Cidade e UF -> busca e preenche o CEP
+    // 2. Preenche Rua, Cidade e UF (e opcionalmente Bairro) -> busca e preenche o CEP
     async function buscarCepPorEndereco() {
         const rua = inputRua ? inputRua.value.trim() : '';
         const bairro = inputBairro ? inputBairro.value.trim() : '';
@@ -123,24 +123,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-<<<<<<< Updated upstream
-        inputCep.addEventListener('input', tratarCep);
-        inputCep.addEventListener('blur', tratarCep);
-=======
-            const bairroNormalizado = bairro.toLowerCase();
-            const match = (bairroNormalizado
-                ? resultados.find(item => (item.bairro || '').toLowerCase().includes(bairroNormalizado))
-                : null) || resultados[0];
+            let match = resultados[0];
+            if (bairro) {
+                const bairroNormalizado = bairro.toLowerCase();
+                match = resultados.find(item =>
+                    (item.bairro || '').toLowerCase().includes(bairroNormalizado)
+                ) || resultados[0];
+            }
 
             if (match && match.cep && inputCep) {
                 inputCep.value = match.cep.replace(/\D/g, '');
+                if (inputBairro && !bairro && match.bairro) {
+                    inputBairro.value = match.bairro;
+                }
             }
         } catch (error) {
             console.error('Erro ao buscar CEP por endereço:', error);
         } finally {
             setCarregandoEndereco(false);
         }
->>>>>>> Stashed changes
     }
 
     camposEndereco.forEach(campo => {
