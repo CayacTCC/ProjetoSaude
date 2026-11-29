@@ -15,7 +15,6 @@
 </head>
 <body>
 
-    <!-- Header -->
     <header class="header">
         <div class="logo-container">
             <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo Cayac Saúde" class="logo-img">
@@ -26,7 +25,6 @@
         </div>
     </header>
 
-    <!-- Navigation -->
     <nav class="main-nav">
         <ul class="nav-links">
             <li><a href="{% url 'home_privada' %}"><i class="fas fa-home"></i> Início</a></li>
@@ -54,18 +52,19 @@
             <form method="post" class="agendamento-form">
                 {% csrf_token %}
 
-                <div class="form-grid">
-                    <div class="form-group full-width">
-                        <label for="tipo_atendimento">Modalidade de Atendimento</label>
-                        <select id="tipo_atendimento" name="tipo_atendimento" required>
-                            <option value="">Selecione...</option>
-                            <option value="PLANO">
-                                Usar meu plano de saúde{% if paciente.plano_de_saude %} ({{ paciente.plano_de_saude.nome }}){% endif %}
-                            </option>
+                <div class="form-group full-width">
+                    <label for="tipo_atendimento">Modalidade de Atendimento</label>
+                    <select id="tipo_atendimento" name="tipo_atendimento" required>
+                        <option value="">Selecione...</option>
+                        {% if paciente.plano_de_saude %}
+                            <option value="PLANO">Usar meu plano de saúde ({{ paciente.plano_de_saude.nome }})</option>
+                        {% else %}
+                            <option value="PLANO" disabled>Usar meu plano de saúde (nenhum plano cadastrado no perfil)</option>
+                        {% endif %}
                             <option value="SUS">SUS</option>
                             <option value="PARTICULAR">Particular</option>
-                        </select>
-                    </div>
+                    </select>
+                </div>
 
                     <div class="form-group">
                         <label for="cidade_select">Cidade</label>
@@ -86,11 +85,15 @@
                         {% if hospital %}
                             <input type="text" value="{{ hospital.nome }}" readonly class="input-readonly">
                             <input type="hidden" name="hospital_id" id="hospital_id" value="{{ hospital.id }}"
-                                   data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}">
+                                   data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
+                                   data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
+                                   data-url-horarios="{% url 'api_horarios_disponiveis' %}">
                         {% else %}
                             <select name="hospital_id" id="hospital_id" required disabled
                                     data-url-hospitais="{% url 'api_hospitais_por_cidade' %}"
-                                    data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}">
+                                    data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
+                                    data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
+                                    data-url-horarios="{% url 'api_horarios_disponiveis' %}">
                                 <option value="">Selecione a cidade primeiro...</option>
                             </select>
                         {% endif %}
@@ -108,14 +111,23 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="data">Data da Consulta</label>
-                        <input type="date" name="data" id="data" required>
+                    <div class="form-group full-width">
+                        <label for="medico_id">Médico Responsável</label>
+                        <select name="medico_id" id="medico_id" disabled>
+                            <option value="">Selecione o hospital primeiro...</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="horario">Horário</label>
-                        <input type="time" name="horario" id="horario" required>
+                        <label for="data">Data da Consulta</label>
+                        <input type="date" name="data" id="data" min="{{ data_minima }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="horario">Horário Disponível</label>
+                        <select name="horario" id="horario" disabled required>
+                            <option value="">Selecione a data primeiro...</option>
+                        </select>
                     </div>
 
                     <div class="form-group full-width">
@@ -125,8 +137,12 @@
                 </div>
 
                 <div class="form-actions agendamento-acoes">
-                    <a href="{% url 'home_privada' %}" class="btn-secundario">Voltar ao Início</a>
-                    <button type="submit" class="btn-acao"><i class="fas fa-check"></i> Confirmar Agendamento</button>
+                    <a href="{% url 'home_privada' %}" class="btn-secundario">
+                        <i class="fas fa-arrow-left"></i> Voltar ao Início
+                    </a>
+                    <button type="submit" class="btn-acao">
+                        <i class="fas fa-check"></i> Confirmar Agendamento
+                    </button>
                 </div>
             </form>
         </div>

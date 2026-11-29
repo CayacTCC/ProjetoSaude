@@ -1,1 +1,135 @@
 {% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Consultas - Cayac Saúde</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'staticCSS/consultas.css' %}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{% url 'home_privada' %}" class="brand">
+            <img src="{% static 'img/Logo_CAYAC.png' %}" alt="Cayac Saúde">
+            <div>Cayac <span>Saúde</span></div>
+        </a>
+        <a href="{% url 'pagina_login' %}" class="btn-sair">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </a>
+    </header>
+
+    <nav class="navbar">
+        <a href="{% url 'home_privada' %}" class="nav-link">
+            <i class="fa-solid fa-house"></i> Início
+        </a>
+        <a href="{% url 'perfil_usuario' %}" class="nav-link">
+            <i class="fa-solid fa-user"></i> Área do Paciente
+        </a>
+        <a href="{% url 'criar_agendamento_sem_hospital' %}" class="nav-link">
+            <i class="fa-regular fa-calendar-plus"></i> Agendamento
+        </a>
+        <a href="{% url 'minhas_consultas' %}" class="nav-link active">
+            <i class="fa-solid fa-list-check"></i> Minhas Consultas
+        </a>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1>Minhas Consultas</h1>
+                <p>Acompanhe seus agendamentos realizados na rede Cayac Saúde.</p>
+            </div>
+            <a href="{% url 'criar_agendamento_sem_hospital' %}" class="btn-novo">
+                <i class="fa-solid fa-plus"></i> Novo Agendamento
+            </a>
+        </div>
+
+        {% for ag in consultas %}
+            <article class="consulta-card">
+                <div class="card-top">
+                    <h2 class="hospital-nome">{{ ag.hospital.nome }}</h2>
+
+                    {% with status_lower=ag.status|default:"Agendado"|lower %}
+                        {% if "cancel" in status_lower %}
+                            <span class="badge badge-cancelado">{{ ag.status|default:"Cancelado" }}</span>
+                        {% elif "pend" in status_lower %}
+                            <span class="badge badge-pendente">{{ ag.status }}</span>
+                        {% else %}
+                            <span class="badge badge-confirmado">{{ ag.status|default:"Agendado" }}</span>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <div class="exame-info">
+                    {% if ag.exame_especifico %}
+                        <span class="exame-titulo">{{ ag.exame_especifico.nome }}</span>
+                        {% if ag.exame_especifico.descricao %}
+                            - {{ ag.exame_especifico.descricao }}
+                        {% endif %}
+                    {% elif ag.exame %}
+                        <span class="exame-titulo">{{ ag.exame.nome }}</span>
+                    {% else %}
+                        <span class="exame-titulo">Consulta médica</span>
+                    {% endif %}
+                </div>
+
+                <div class="detalhes-grid">
+                    <div class="detalhe-item">
+                        <i class="fa-regular fa-calendar"></i>
+                        <div>
+                            <span class="detalhe-label">Data:</span>
+                            <span>{{ ag.data_consulta|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-item">
+                        <i class="fa-regular fa-clock"></i>
+                        <div>
+                            <span class="detalhe-label">Horário:</span>
+                            <span>{{ ag.horario_consulta|time:"H:i" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-item">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <div>
+                            <span class="detalhe-label">Médico:</span>
+                            <span>
+                                {% if ag.medico %}
+                                    {{ ag.medico.nome }}{% if ag.medico.area %} ({{ ag.medico.get_area_display }}){% endif %}
+                                {% else %}
+                                    A definir
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-item">
+                        <i class="fa-regular fa-note-sticky"></i>
+                        <div>
+                            <span class="detalhe-label">Observações:</span>
+                            <span>{{ ag.observacoes|default:"Nenhuma observação." }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if "cancel" not in ag.status|default:""|lower %}
+                    <div class="card-acoes">
+                        <form method="post" action="{% url 'cancelar_agendamento' ag.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-cancelar">Cancelar agendamento</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="estado-vazio">
+                <p>Você ainda não possui consultas ou exames agendados.</p>
+            </div>
+        {% endfor %}
+    </main>
+
+</body>
+</html>

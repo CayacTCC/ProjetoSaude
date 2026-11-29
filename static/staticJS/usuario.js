@@ -38,69 +38,112 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ==========================================
-    // PREENCHIMENTO AUTOMÁTICO DE ENDEREÇO (VIA CEP)
-    // ==========================================
+    // Auto-preenchimento de endereço via CEP (ViaCEP)
     const inputCep = document.getElementById('cep');
     const inputRua = document.getElementById('rua');
     const inputBairro = document.getElementById('bairro');
     const inputCidade = document.getElementById('cidade');
     const inputUf = document.getElementById('uf');
-    const inputNumero = document.getElementById('numero');
 
-    let ultimoCepBuscado = '';
+    const camposEndereco = [inputRua, inputBairro, inputCidade, inputUf].filter(Boolean);
 
-    function formatarCep(valor) {
-        const digitos = valor.replace(/\D/g, '').slice(0, 8);
-        if (digitos.length > 5) {
-            return digitos.slice(0, 5) + '-' + digitos.slice(5);
-        }
-        return digitos;
+    function setCarregandoEndereco(carregando) {
+        camposEndereco.forEach(campo => {
+            campo.classList.toggle('campo-loading', carregando);
+        });
     }
 
-    function buscarViaCep(cepLimpo) {
-        if (cepLimpo.length !== 8 || cepLimpo === ultimoCepBuscado) {
-            return;
-        }
-        ultimoCepBuscado = cepLimpo;
+    function limparCamposEndereco() {
+        if (inputRua) inputRua.value = '';
+        if (inputBairro) inputBairro.value = '';
+        if (inputCidade) inputCidade.value = '';
+        if (inputUf) inputUf.value = '';
+    }
 
-        const url = 'https://viacep.com.br/ws/' + cepLimpo + '/json/';
+    // 1. Digita o CEP -> preenche Rua, Bairro, Cidade e UF
+    if (inputCep) {
+        inputCep.addEventListener('blur', async function () {
+            const cep = inputCep.value.replace(/\D/g, '');
+            inputCep.value = cep;
 
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
+            if (!cep) return;
+
+            if (cep.length !== 8) {
+                alert('Digite um CEP válido com 8 números.');
+                limparCamposEndereco();
+                return;
+            }
+
+            setCarregandoEndereco(true);
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await response.json();
+
                 if (!data.erro) {
                     if (inputRua) inputRua.value = data.logradouro || '';
                     if (inputBairro) inputBairro.value = data.bairro || '';
                     if (inputCidade) inputCidade.value = data.localidade || '';
-                    if (inputUf) inputUf.value = data.uf || '';
-                    if (inputNumero) inputNumero.focus();
+                    if (inputUf) inputUf.value = (data.uf || '').toUpperCase();
                 } else {
-                    alert('CEP não encontrado na base de dados.');
+                    alert('CEP não encontrado.');
+                    limparCamposEndereco();
                 }
-            })
-            .catch(error => {
-                console.error('Erro ao consultar a API ViaCEP:', error);
-                alert('Não foi possível buscar o CEP. Verifique sua conexão.');
-            });
+            } catch (error) {
+                console.error('Erro ao buscar o CEP:', error);
+                alert('Não foi possível consultar o CEP agora.');
+            } finally {
+                setCarregandoEndereco(false);
+            }
+        });
     }
 
-    if (inputCep) {
-        if (inputCep.value) {
-            inputCep.value = formatarCep(inputCep.value);
+    // 2. Preenche Rua, Bairro, Cidade e UF -> busca e preenche o CEP
+    async function buscarCepPorEndereco() {
+        const rua = inputRua ? inputRua.value.trim() : '';
+        const bairro = inputBairro ? inputBairro.value.trim() : '';
+        const cidade = inputCidade ? inputCidade.value.trim() : '';
+        const uf = inputUf ? inputUf.value.trim().toUpperCase() : '';
+
+        if (inputUf && uf) {
+            inputUf.value = uf;
         }
 
-        const tratarCep = (e) => {
-            const cepFormatado = formatarCep(e.target.value);
-            e.target.value = cepFormatado;
+        // ViaCEP exige UF (2 letras), Cidade e Rua (pelo menos 3 caracteres)
+        if (!rua || rua.length < 3 || !cidade || cidade.length < 3 || uf.length !== 2) {
+            return;
+        }
 
-            const cepLimpo = cepFormatado.replace(/\D/g, '');
-            if (cepLimpo.length === 8) {
-                buscarViaCep(cepLimpo);
+        setCarregandoEndereco(true);
+        try {
+            const url = `https://viacep.com.br/ws/${encodeURIComponent(uf)}/${encodeURIComponent(cidade)}/${encodeURIComponent(rua)}/json/`;
+            const response = await fetch(url);
+            const resultados = await response.json();
+
+            if (!Array.isArray(resultados) || resultados.length === 0) {
+                return;
             }
-        };
 
+<<<<<<< Updated upstream
         inputCep.addEventListener('input', tratarCep);
         inputCep.addEventListener('blur', tratarCep);
+=======
+            const bairroNormalizado = bairro.toLowerCase();
+            const match = (bairroNormalizado
+                ? resultados.find(item => (item.bairro || '').toLowerCase().includes(bairroNormalizado))
+                : null) || resultados[0];
+
+            if (match && match.cep && inputCep) {
+                inputCep.value = match.cep.replace(/\D/g, '');
+            }
+        } catch (error) {
+            console.error('Erro ao buscar CEP por endereço:', error);
+        } finally {
+            setCarregandoEndereco(false);
+        }
+>>>>>>> Stashed changes
     }
+
+    camposEndereco.forEach(campo => {
+        campo.addEventListener('blur', buscarCepPorEndereco);
+    });
 });

@@ -8,4 +8,6 @@ urlpatterns = [
     path('cancelar/<int:agendamento_id>/', views.cancelar_agendamento, name='cancelar_agendamento'),
     path('api/hospitais/', views.api_hospitais_por_cidade, name='api_hospitais_por_cidade'),
     path('api/exames/<int:hospital_id>/', views.api_exames_por_hospital, name='api_exames_por_hospital'),
+    path('api/medicos/<int:hospital_id>/', views.api_medicos_por_hospital, name='api_medicos_por_hospital'),
+    path('api/horarios/', views.api_horarios_disponiveis, name='api_horarios_disponiveis'),
 ]
