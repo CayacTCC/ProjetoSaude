@@ -44,6 +44,10 @@ class ExameEspecifico(models.Model):
 class Hospital(models.Model):
     nome = models.CharField(max_length=150)
     descricao = models.TextField(blank=True, null=True, verbose_name="Descrição")
+    horario_de_funcionamento = models.CharField(max_length=255, blank=True, null=True,
+    verbose_name="Horário de funcionamento",
+    help_text="Ex: Seg a Sex das 07h às 19h ou 24 horas."
+    )
     imagem = models.CharField(
         max_length=255,
         blank=True,
