@@ -30,4 +30,5 @@ urlpatterns = [
     path('buscar/', include('buscar.urls')),
     path('hospitais/', include('hospital.urls')),
     path('consultas/', agendamento_views.minhas_consultas, name='minhas_consultas'),
+    path('sair/', views.logout_view, name='logout'),
 ]

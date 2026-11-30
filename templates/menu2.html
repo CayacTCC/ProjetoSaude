@@ -1,75 +1,72 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Início - Cayac Saúde</title>
-    <!-- Link para o CSS externo -->
     <link rel="stylesheet" href="{% static 'staticCSS/menu2.css' %}">
+    <link rel="stylesheet" href="{% static 'staticCSS/busca.css' %}">
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-    <!-- Header -->
     <header class="header">
         <div class="logo-container">
             <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo Cayac Saúde" class="logo-img">
             <span class="logo-text">Cayac <span>Saúde</span></span>
-            <link rel="stylesheet" href="{% static 'staticCSS/busca.css' %}">
-            <!-- Barra de Busca por Seleção no Cabeçalho -->
-        <form action="{% url 'buscar_hospitais' %}" method="GET" id="formBusca" class="header-busca-form">
-            <select id="selectCidade" name="cidade" aria-label="Cidade">
-                <option value="">Cidade</option>
-                <option value="Santos" {% if request.GET.cidade == 'Santos' %}selected{% endif %}>Santos</option>
-                <option value="São Vicente" {% if request.GET.cidade == 'São Vicente' %}selected{% endif %}>São Vicente</option>
-                <option value="Praia Grande" {% if request.GET.cidade == 'Praia Grande' %}selected{% endif %}>Praia Grande</option>
-                <option value="Cubatão" {% if request.GET.cidade == 'Cubatão' %}selected{% endif %}>Cubatão</option>
-                <option value="Guarujá" {% if request.GET.cidade == 'Guarujá' %}selected{% endif %}>Guarujá</option>
-                <option value="Itanhaém" {% if request.GET.cidade == 'Itanhaém' %}selected{% endif %}>Itanhaém</option>
-                <option value="Bertioga" {% if request.GET.cidade == 'Bertioga' %}selected{% endif %}>Bertioga</option>
-                <option value="Mongaguá" {% if request.GET.cidade == 'Mongaguá' %}selected{% endif %}>Mongaguá</option>
-                <option value="Peruíbe" {% if request.GET.cidade == 'Peruíbe' %}selected{% endif %}>Peruíbe</option>
-            </select>
 
-            <select id="selectPlano" name="plano" aria-label="Plano de Saúde">
-                <option value="">Plano</option>
-                {% for plano in planos %}
-                    <option value="{{ plano.id }}" {% if request.GET.plano == plano.id|stringformat:"s" %}selected{% endif %}>
-                        {{ plano }}
-                    </option>
-                {% endfor %}
-            </select>
+            <form action="{% url 'buscar_hospitais' %}" method="GET" id="formBusca" class="header-busca-form">
+                <select id="selectCidade" name="cidade" aria-label="Cidade">
+                    <option value="">Cidade</option>
+                    <option value="Santos" {% if request.GET.cidade == 'Santos' %}selected{% endif %}>Santos</option>
+                    <option value="São Vicente" {% if request.GET.cidade == 'São Vicente' %}selected{% endif %}>São Vicente</option>
+                    <option value="Praia Grande" {% if request.GET.cidade == 'Praia Grande' %}selected{% endif %}>Praia Grande</option>
+                    <option value="Cubatão" {% if request.GET.cidade == 'Cubatão' %}selected{% endif %}>Cubatão</option>
+                    <option value="Guarujá" {% if request.GET.cidade == 'Guarujá' %}selected{% endif %}>Guarujá</option>
+                    <option value="Itanhaém" {% if request.GET.cidade == 'Itanhaém' %}selected{% endif %}>Itanhaém</option>
+                    <option value="Bertioga" {% if request.GET.cidade == 'Bertioga' %}selected{% endif %}>Bertioga</option>
+                    <option value="Mongaguá" {% if request.GET.cidade == 'Mongaguá' %}selected{% endif %}>Mongaguá</option>
+                    <option value="Peruíbe" {% if request.GET.cidade == 'Peruíbe' %}selected{% endif %}>Peruíbe</option>
+                </select>
 
-            <select id="selectExame" name="exame" aria-label="Exame">
-                <option value="">Exame</option>
-                {% for exame in exames %}
-                    <option value="{{ exame.id }}" {% if request.GET.exame == exame.id|stringformat:"s" %}selected{% endif %}>
-                        {{ exame }}
-                    </option>
-                {% endfor %}
-            </select>
+                <select id="selectPlano" name="plano" aria-label="Plano de Saúde">
+                    <option value="">Plano</option>
+                    {% for plano in planos %}
+                        <option value="{{ plano.id }}" {% if request.GET.plano == plano.id|stringformat:"s" %}selected{% endif %}>
+                            {{ plano }}
+                        </option>
+                    {% endfor %}
+                </select>
 
-            <label class="header-check-perto" for="checkPerto">
-                <input type="checkbox" id="checkPerto" name="perto_de_mim" {% if request.GET.perto_de_mim == 'on' %}checked{% endif %}>
-                <span>Perto de mim</span>
-            </label>
+                <select id="selectExame" name="exame" aria-label="Exame">
+                    <option value="">Exame</option>
+                    {% for exame in exames %}
+                        <option value="{{ exame.id }}" {% if request.GET.exame == exame.id|stringformat:"s" %}selected{% endif %}>
+                            {{ exame }}
+                        </option>
+                    {% endfor %}
+                </select>
 
-            <button type="submit" id="btnBusca">
-                <i class="fas fa-search"></i> Buscar
-            </button>
-        </form>
+                <label class="header-check-perto" for="checkPerto">
+                    <input type="checkbox" id="checkPerto" name="perto_de_mim" {% if request.GET.perto_de_mim == 'on' %}checked{% endif %}>
+                    <span>Perto de mim</span>
+                </label>
+
+                <button type="submit" id="btnBusca">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </form>
         </div>
+
         <div class="user-action-buttons">
-            <a href="{% url 'pagina_login' %}" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            <a href="{% url 'logout' %}" class="btn-sair">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+            </a>
         </div>
     </header>
 
@@ -91,9 +88,9 @@
 
         <!-- Seção: Para Você (Baseado no plano de saúde ou SUS) -->
         {% if hospitais_para_voce %}
-        <section class="secao-para-voce" style="margin-bottom: 3rem;">
-            <h2 style="color: var(--primary-dark); font-size: 1.5rem; margin-bottom: 1.2rem;">
-                <i class="fas fa-star" style="color: #f39c12;"></i> Para Você
+        <section class="secao-para-voce">
+            <h2 class="titulo-para-voce">
+                <i class="fas fa-star"></i> Para Você
                 {% if paciente.plano_de_saude %}(Aceitam {{ paciente.plano_de_saude.nome }}){% else %}(Rede Geral / SUS){% endif %}
             </h2>
             <div class="servicos-grid">
@@ -116,14 +113,12 @@
 
         <!-- Seção: Hospitais da Baixada Santista divididos por Município -->
         <section class="hospitais-baixada">
-            <h2 style="color: var(--primary-dark); font-size: 1.8rem; margin-bottom: 2rem;">Hospitais da Baixada Santista</h2>
+            <h2 class="titulo-baixada">Hospitais da Baixada Santista</h2>
 
             {% for cidade, hospitais in hospitais_por_cidade.items %}
                 {% if hospitais %}
-                <div class="subsecao-cidade" style="margin-bottom: 2.5rem;">
-                    <h3 style="color: var(--primary-color); font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.4rem;">
-                        Hospitais de {{ cidade }}
-                    </h3>
+                <div class="subsecao-cidade">
+                    <h3 class="titulo-cidade">Hospitais de {{ cidade }}</h3>
                     <div class="servicos-grid">
                         {% for hospital in hospitais %}
                         <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" class="card-link">

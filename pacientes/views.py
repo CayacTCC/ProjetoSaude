@@ -4,7 +4,7 @@ import requests
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from .models import Paciente
 from hospital.models import PlanoSaude, ExameEspecifico
@@ -23,10 +23,10 @@ def menu_painel(request):
     hospitais_para_voce = Hospital.objects.none()
     if paciente and paciente.plano_de_saude:
         hospitais_para_voce = Hospital.objects.filter(
-            Q(planos_aceitos=paciente.plano_de_saude) | Q(planos_aceitos__nome__icontains='SUS')
-        ).distinct()[:4]
+            Q(planos_aceitos=paciente.plano_de_saude)
+        ).distinct()[:6]
     else:
-        hospitais_para_voce = Hospital.objects.all()[:4]
+        hospitais_para_voce = Hospital.objects.all()[:6]
 
     cidades_baixada = [
         'Santos', 'São Vicente', 'Praia Grande', 'Guarujá', 
@@ -182,3 +182,7 @@ def perfil_view(request):
         'planos_saude': planos_saude,
         'tipos_sanguineos': TIPOS_SANGUINEOS,
     })
+
+def logout_view(request):
+    logout(request)
+    return redirect('pagina_login')

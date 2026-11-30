@@ -57,18 +57,24 @@ body {
     color: var(--primary-light);
 }
 
-.btn-outline {
+.btn-outline,
+.btn-sair {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     border: 1.5px solid var(--primary-color);
     color: var(--primary-color);
-    padding: 0.4rem 1.2rem;
+    padding: 0.45rem 1.1rem;
     border-radius: 6px;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
+    background-color: #ffffff;
     transition: all 0.2s ease;
 }
 
-.btn-outline:hover {
+.btn-outline:hover,
+.btn-sair:hover {
     background-color: var(--primary-color);
     color: #ffffff;
 }
@@ -468,6 +474,39 @@ body {
     color: var(--text-muted);
     font-size: 0.98rem;
     margin-top: 0.35rem;
+}
+
+/* Seções de listagem da tela inicial */
+.secao-para-voce {
+    margin-bottom: 3rem;
+}
+
+.titulo-para-voce {
+    color: var(--primary-dark);
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.titulo-para-voce i {
+    color: #f39c12;
+}
+
+.titulo-baixada {
+    color: var(--primary-dark);
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+}
+
+.subsecao-cidade {
+    margin-bottom: 2.5rem;
+}
+
+.titulo-cidade {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.4rem;
 }
 
 /* SEÇÃO UNIDADES PARCEIRAS (CARDS) */
