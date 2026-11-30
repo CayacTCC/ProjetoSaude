@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from .models import Paciente
-from hospital.models import PlanoSaude
+from hospital.models import PlanoSaude, ExameEspecifico
 
 def menu_vitrine(request):
     return render (request, 'index.html')
@@ -38,6 +38,8 @@ def menu_painel(request):
         hospitais_por_cidade[cidade] = Hospital.objects.filter(cidade__iexact=cidade)
 
     context = {
+        'planos': PlanoSaude.objects.all(),
+        'exames': ExameEspecifico.objects.all(),
         'paciente': paciente,
         'hospitais_para_voce': hospitais_para_voce,
         'hospitais_por_cidade': hospitais_por_cidade,
