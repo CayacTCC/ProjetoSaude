@@ -50,12 +50,12 @@
         {% if hospitais_para_voce %}
         <section class="secao-para-voce" style="margin-bottom: 3rem;">
             <h2 style="color: var(--primary-dark); font-size: 1.5rem; margin-bottom: 1.2rem;">
-                <i class="fas fa-star" style="color: #f39c12;"></i> Para Você 
+                <i class="fas fa-star" style="color: #f39c12;"></i> Para Você
                 {% if paciente.plano_de_saude %}(Aceitam {{ paciente.plano_de_saude.nome }}){% else %}(Rede Geral / SUS){% endif %}
             </h2>
             <div class="servicos-grid">
                 {% for hospital in hospitais_para_voce %}
-                <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" style="text-decoration: none; color: inherit;">
+                <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" class="card-link">
                     <div class="card-servico">
                         {% if hospital.imagem %}
                             <img src="/{{ hospital.imagem }}" alt="{{ hospital.nome }}">
@@ -74,7 +74,7 @@
         <!-- Seção: Hospitais da Baixada Santista divididos por Município -->
         <section class="hospitais-baixada">
             <h2 style="color: var(--primary-dark); font-size: 1.8rem; margin-bottom: 2rem;">Hospitais da Baixada Santista</h2>
-            
+
             {% for cidade, hospitais in hospitais_por_cidade.items %}
                 {% if hospitais %}
                 <div class="subsecao-cidade" style="margin-bottom: 2.5rem;">
@@ -83,7 +83,7 @@
                     </h3>
                     <div class="servicos-grid">
                         {% for hospital in hospitais %}
-                        <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" style="text-decoration: none; color: inherit;">
+                        <a href="{% url 'hospital:detalhe_hospital' hospital.pk %}" class="card-link">
                             <div class="card-servico">
                                 {% if hospital.imagem %}
                                     <img src="/{{ hospital.imagem }}" alt="{{ hospital.nome }}">
