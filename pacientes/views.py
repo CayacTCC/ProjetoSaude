@@ -1,6 +1,7 @@
 # já arrumado
 import re
 import requests
+from django.db import IntegrityError, transaction
 from django.core.cache import cache
 from django.shortcuts import render, redirect
 from django.contrib import messages
@@ -180,6 +181,7 @@ def cadastro_view(request):
     if request.method == "POST":
         nome_digitado = (request.POST.get('nome') or '').strip()
         cpf_digitado = (request.POST.get('cpf') or '').strip()
+        cpf_digitos = re.sub(r'\D', '', cpf_digitado)
         email_digitado = (request.POST.get('email') or '').strip().lower()
         senha_digitada = request.POST.get('senha') or ''
 
@@ -193,24 +195,42 @@ def cadastro_view(request):
             messages.error(request, "CPF inválido, coloque um CPF válido para prosseguir.")
             return render(request, 'cadastro.html', contexto_form)
 
-        if User.objects.filter(email__iexact=email_digitado).exists():
+        cpf_ja_cadastrado = Paciente.objects.filter(
+            Q(cpf=cpf_digitado) | Q(cpf=cpf_digitos)
+        ).exists()
+        if cpf_ja_cadastrado:
+            messages.error(
+                request,
+                "Este CPF já está cadastrado. Se deseja entrar, vá para a página de login."
+            )
+            return render(request, 'cadastro.html', contexto_form)
+
+        if User.objects.filter(email__iexact=email_digitado).exists() or User.objects.filter(username__iexact=email_digitado).exists():
             messages.error(
                 request,
                 "Esse email já tem uma conta. Se deseja entrar, vá para a página de login."
             )
             return render(request, 'cadastro.html', contexto_form)
 
-        user = User.objects.create_user(
-            username=email_digitado,
-            email=email_digitado,
-            password=senha_digitada,
-            first_name=nome_digitado
-        )
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=email_digitado,
+                    email=email_digitado,
+                    password=senha_digitada,
+                    first_name=nome_digitado
+                )
 
-        Paciente.objects.create(
-            usuario=user,
-            cpf=cpf_digitado
-        )
+                Paciente.objects.create(
+                    usuario=user,
+                    cpf=cpf_digitado
+                )
+        except IntegrityError:
+            messages.error(
+                request,
+                "Este CPF ou e-mail já está cadastrado. Se deseja entrar, vá para a página de login."
+            )
+            return render(request, 'cadastro.html', contexto_form)
 
         login(request, user)
         return redirect('home_privada')
