@@ -55,6 +55,39 @@
                     <input type="text" id="cpf" name="cpf" placeholder="CPF" maxlength="14" required>
                 </div>
 
+                <form action="#" method="POST" class="form-cadastro" id="formCadastro" novalidate>
+                    {% csrf_token %}
+    
+                    {% if messages %}
+                        <div class="cadastro-mensagens">
+                            {% for message in messages %}
+                                <p class="mensagem-erro-cadastro">
+                                    {{ message }}
+                                    {% if "Esse email já tem uma conta" in message %}
+                                        <a href="{% url 'pagina_login' %}" class="link-erro-cadastro">Ir para login</a>
+                                    {% endif %}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="input-group">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="nome" name="nome" placeholder="Nome completo" value="{{ nome_preenchido|default:'' }}" required>
+                    </div>
+    
+                    <div class="input-group">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="cpf" name="cpf" placeholder="CPF" maxlength="14" value="{{ cpf_preenchido|default:'' }}" required>
+                    </div>
+                    <span id="erro-cpf" class="erro-cpf"></span>
+    
+                    <div class="input-group">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="E-mail" value="{{ email_preenchido|default:'' }}" required>
+                    </div>
+                    <span id="erro-email" class="erro-email"></span>
+
                 <div class="input-group">
                     <i class="fa-regular fa-envelope"></i>
                     <input type="email" id="email" name="email" placeholder="E-mail" required>

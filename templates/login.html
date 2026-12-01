@@ -39,8 +39,15 @@
             <form method="POST">
                 {% csrf_token %}
 
-                {% if erro %}
-                    <p style="color: red; text-align: center; font-size: 14px; margin-bottom: 10px;">{{ erro }}</p>
+                {% if messages %}
+                    <div class="login-mensagens">
+                        {% for message in messages %}
+                            <p class="mensagem-erro">
+                                Conta não encontrada, email ou senha errados. Não tem conta?
+                                <a href="{% url 'pagina_cadastro' %}" class="link-mensagem-erro">Faça cadastro.</a>
+                            </p>
+                        {% endfor %}
+                    </div>
                 {% endif %}
 
                 <!--O campo de login-->

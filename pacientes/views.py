@@ -1,5 +1,5 @@
 # já arrumado
-
+import re
 import requests
 from django.core.cache import cache
 from django.shortcuts import render, redirect
@@ -134,37 +134,71 @@ def menu_painel(request):
     return render(request, 'menu2.html', context)
 
 
+def _cpf_valido_backend(cpf_texto):
+    cpf_limpo = re.sub(r'\D', '', str(cpf_texto or ''))
+    if len(cpf_limpo) != 11 or cpf_limpo == cpf_limpo[0] * 11:
+        return False
+
+    def digito(base, peso):
+        soma = sum(int(d) * (peso - i) for i, d in enumerate(base))
+        resto = (soma * 10) % 11
+        return 0 if resto in (10, 11) else resto
+
+    d1 = digito(cpf_limpo[:9], 10)
+    d2 = digito(cpf_limpo[:10], 11)
+    return cpf_limpo[9] == str(d1) and cpf_limpo[10] == str(d2)
+
+
 def login_view(request):
     if request.method == "POST":
-        email_digitado = request.POST.get('email')
-        senha_digitada = request.POST.get('senha')
+        email_digitado = (request.POST.get('email') or '').strip().lower()
+        senha_digitada = request.POST.get('senha') or ''
 
         try:
-            user = User.objects.get(email=email_digitado)
+            user = User.objects.get(email__iexact=email_digitado)
             user_autenticado = authenticate(request, username=user.username, password=senha_digitada)
 
             if user_autenticado is not None:
                 login(request, user_autenticado)
                 return redirect('home_privada')
             else:
-                messages.error(request, "Senha incorreta. Tente novamente!")
+                messages.error(
+                    request,
+                    "Conta não encontrada, email ou senha errados. Não tem conta? Faça cadastro."
+                )
 
         except User.DoesNotExist:
-            messages.error(request, "Email não encontrado.")
+            messages.error(
+                request,
+                "Conta não encontrada, email ou senha errados. Não tem conta? Faça cadastro."
+            )
 
     return render(request, 'login.html')
 
 
 def cadastro_view(request):
     if request.method == "POST":
-        nome_digitado = request.POST.get('nome')
-        cpf_digitado = request.POST.get('cpf')
-        email_digitado = request.POST.get('email')
-        senha_digitada = request.POST.get('senha')
+        nome_digitado = (request.POST.get('nome') or '').strip()
+        cpf_digitado = (request.POST.get('cpf') or '').strip()
+        email_digitado = (request.POST.get('email') or '').strip().lower()
+        senha_digitada = request.POST.get('senha') or ''
 
-        if User.objects.filter(email=email_digitado).exists():
-            messages.error(request, "Este email já está cadastrado.")
-            return render(request, 'cadastro.html')
+        contexto_form = {
+            'nome_preenchido': nome_digitado,
+            'cpf_preenchido': cpf_digitado,
+            'email_preenchido': email_digitado,
+        }
+
+        if not _cpf_valido_backend(cpf_digitado):
+            messages.error(request, "CPF inválido, coloque um CPF válido para prosseguir.")
+            return render(request, 'cadastro.html', contexto_form)
+
+        if User.objects.filter(email__iexact=email_digitado).exists():
+            messages.error(
+                request,
+                "Esse email já tem uma conta. Se deseja entrar, vá para a página de login."
+            )
+            return render(request, 'cadastro.html', contexto_form)
 
         user = User.objects.create_user(
             username=email_digitado,
@@ -182,7 +216,6 @@ def cadastro_view(request):
         return redirect('home_privada')
 
     return render(request, 'cadastro.html')
-
 
 @login_required(login_url='pagina_login')
 def cadastro_enderecoP(request):

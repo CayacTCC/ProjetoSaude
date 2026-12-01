@@ -182,3 +182,24 @@ nav ul a:hover {
 .Cadastre-se-link {
     font-size: 16px;
 }
+
+.login-mensagens {
+    margin-bottom: 12px;
+}
+
+.mensagem-erro {
+    background-color: #fde8e8;
+    color: #9b1c1c;
+    border: 1px solid #f8b4b4;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.link-mensagem-erro {
+    color: #771d1d;
+    font-weight: 700;
+    text-decoration: underline;
+}

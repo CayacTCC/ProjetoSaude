@@ -102,7 +102,7 @@
         const spanCpf = document.getElementById("erro-cpf");
         const ok = validarCPF(inputCpf ? inputCpf.value : "");
         if (spanCpf) {
-            spanCpf.textContent = ok ? "" : "CPF inválido. Confira os números digitados.";
+            spanCpf.textContent = ok ? "" : "CPF inválido, coloque um CPF válido para prosseguir.";
         }
         return ok;
     }

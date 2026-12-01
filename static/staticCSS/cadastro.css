@@ -219,3 +219,26 @@ nav ul a:hover {
 .login-link a:hover {
     text-decoration: underline;
 }
+
+Cadastro.css
+.cadastro-mensagens {
+    margin-bottom: 4px;
+}
+
+.mensagem-erro-cadastro {
+    background-color: #fde8e8;
+    color: #9b1c1c;
+    border: 1px solid #f8b4b4;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.link-erro-cadastro {
+    color: #771d1d;
+    font-weight: 700;
+    text-decoration: underline;
+    margin-left: 4px;
+}
