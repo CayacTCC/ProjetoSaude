@@ -1,25 +1,99 @@
-#já arrumado
+# já arrumado
 
 import requests
+from django.core.cache import cache
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from geopy.geocoders import Nominatim
+from geopy.distance import geodesic
 from .models import Paciente
-from hospital.models import PlanoSaude, ExameEspecifico
+from hospital.models import PlanoSaude, ExameEspecifico, Hospital
+
+
+def _calcular_distancias_hospitais(paciente, hospitais_qs):
+    distancias = {h.id: None for h in hospitais_qs}
+
+    if not paciente or not (paciente.rua or paciente.cep or paciente.cidade):
+        return distancias
+
+    try:
+        geolocator = Nominatim(user_agent="app_saude_baixada_santista", timeout=5)
+        if paciente.rua:
+            endereco_busca = f"{paciente.rua}, {paciente.cidade or 'Santos'}, SP, Brasil"
+        elif paciente.cep:
+            endereco_busca = f"{paciente.cep}, Brasil"
+        else:
+            endereco_busca = f"{paciente.cidade}, SP, Brasil"
+
+        local_paciente = geolocator.geocode(endereco_busca)
+        if not local_paciente:
+            return distancias
+
+        ponto_paciente = (local_paciente.latitude, local_paciente.longitude)
+        for h in hospitais_qs:
+            if h.latitude is not None and h.longitude is not None:
+                dist = geodesic(ponto_paciente, (h.latitude, h.longitude)).km
+                distancias[h.id] = round(dist, 1)
+    except Exception:
+        pass
+
+    return distancias
+
+def _obter_ponto_paciente(paciente):
+    if not paciente or not (paciente.rua or paciente.cep or paciente.cidade):
+        return None
+
+    if paciente.rua:
+        endereco_busca = f"{paciente.rua}, {paciente.cidade or 'Santos'}, SP, Brasil"
+    elif paciente.cep:
+        endereco_busca = f"{paciente.cep}, Brasil"
+    else:
+        endereco_busca = f"{paciente.cidade}, SP, Brasil"
+
+    chave_cache = f"geo_paciente_{paciente.id}_{endereco_busca}"
+    ponto_cache = cache.get(chave_cache)
+    if ponto_cache:
+        return ponto_cache
+
+    try:
+        geolocator = Nominatim(user_agent="app_saude_baixada_santista_v2", timeout=8)
+        local = geolocator.geocode(endereco_busca)
+        if local:
+            ponto = (local.latitude, local.longitude)
+            cache.set(chave_cache, ponto, timeout=60 * 60 * 24)  # guarda por 24h
+            return ponto
+    except Exception:
+        pass
+
+    return None
+
+
+def _calcular_distancias_hospitais(paciente, hospitais_qs):
+    distancias = {h.id: None for h in hospitais_qs}
+    ponto_paciente = _obter_ponto_paciente(paciente)
+
+    if not ponto_paciente:
+        return distancias
+
+    for h in hospitais_qs:
+        if h.latitude is not None and h.longitude is not None:
+            dist = geodesic(ponto_paciente, (float(h.latitude), float(h.longitude))).km
+            distancias[h.id] = round(dist, 1)
+
+    return distancias
 
 def menu_vitrine(request):
-    return render (request, 'index.html')
+    return render(request, 'index.html')
 
-from django.db.models import Q
-from hospital.models import Hospital
 
 @login_required(login_url='pagina_login')
 def menu_painel(request):
-    
     paciente = Paciente.objects.filter(usuario=request.user).first()
-    
+
     hospitais_para_voce = Hospital.objects.none()
     if paciente and paciente.plano_de_saude:
         hospitais_para_voce = Hospital.objects.filter(
@@ -29,22 +103,36 @@ def menu_painel(request):
         hospitais_para_voce = Hospital.objects.all()[:6]
 
     cidades_baixada = [
-        'Santos', 'São Vicente', 'Praia Grande', 'Guarujá', 
+        'Santos', 'São Vicente', 'Praia Grande', 'Guarujá',
         'Bertioga', 'Peruíbe', 'Cubatão', 'Itanhaém', 'Mongaguá'
     ]
-    
+
+    hospitais_para_voce_list = list(hospitais_para_voce)
     hospitais_por_cidade = {}
+    todos_ids = {h.id for h in hospitais_para_voce_list}
+    todos_hospitais = list(hospitais_para_voce_list)
+
     for cidade in cidades_baixada:
-        hospitais_por_cidade[cidade] = Hospital.objects.filter(cidade__iexact=cidade)
+        qs_cidade = list(Hospital.objects.filter(cidade__iexact=cidade))
+        hospitais_por_cidade[cidade] = qs_cidade
+        for h in qs_cidade:
+            if h.id not in todos_ids:
+                todos_ids.add(h.id)
+                todos_hospitais.append(h)
+
+    distancias_map = _calcular_distancias_hospitais(paciente, todos_hospitais)
+    for h in todos_hospitais:
+        h.distancia_km = distancias_map.get(h.id)
 
     context = {
         'planos': PlanoSaude.objects.all(),
         'exames': ExameEspecifico.objects.all(),
         'paciente': paciente,
-        'hospitais_para_voce': hospitais_para_voce,
+        'hospitais_para_voce': hospitais_para_voce_list,
         'hospitais_por_cidade': hospitais_por_cidade,
     }
     return render(request, 'menu2.html', context)
+
 
 def login_view(request):
     if request.method == "POST":
@@ -58,13 +146,14 @@ def login_view(request):
             if user_autenticado is not None:
                 login(request, user_autenticado)
                 return redirect('home_privada')
-            else :
+            else:
                 messages.error(request, "Senha incorreta. Tente novamente!")
 
         except User.DoesNotExist:
             messages.error(request, "Email não encontrado.")
-    
+
     return render(request, 'login.html')
+
 
 def cadastro_view(request):
     if request.method == "POST":
@@ -86,13 +175,14 @@ def cadastro_view(request):
 
         Paciente.objects.create(
             usuario=user,
-            cpf=cpf_digitado            
+            cpf=cpf_digitado
         )
 
         login(request, user)
         return redirect('home_privada')
 
     return render(request, 'cadastro.html')
+
 
 @login_required(login_url='pagina_login')
 def cadastro_enderecoP(request):
@@ -101,7 +191,7 @@ def cadastro_enderecoP(request):
 
         if cep_digitado:
             url = f"https://viacep.com.br/ws/{cep_digitado}/json/"
-        
+
             try:
                 resposta = requests.get(url)
 
@@ -124,13 +214,14 @@ def cadastro_enderecoP(request):
 
                         except Paciente.DoesNotExist:
                             messages.error(request, "Perfil de paciente não encontrado.")
-        
+
                     else:
                         messages.error(request, "CEP não encontrado.")
             except requests.exceptions.RequestException:
                 messages.error(request, "Erro ao consultar o ViaCEP. Tente novamente.")
 
     return render(request, 'pagina_usuario.html')
+
 
 TIPOS_SANGUINEOS = ['AB+', 'AB-', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-']
 
@@ -182,6 +273,7 @@ def perfil_view(request):
         'planos_saude': planos_saude,
         'tipos_sanguineos': TIPOS_SANGUINEOS,
     })
+
 
 def logout_view(request):
     logout(request)

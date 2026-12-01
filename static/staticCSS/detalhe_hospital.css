@@ -312,3 +312,101 @@ ESTILOS DA PÁGINA DETALHES DO HOSPITAL
         max-width: 100%;
     }
 }
+
+/* ==========================================
+   BARRA DE BUSCA NO HEADER (igual ao menu2)
+   ========================================== */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.header .logo-container {
+    flex: 1 1 0;
+    min-width: fit-content;
+}
+
+.header .user-action-buttons {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: flex-end;
+    min-width: fit-content;
+}
+
+.header-busca-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.header-busca-form select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    font-size: 0.88rem;
+    color: #1e293b;
+    outline: none;
+    cursor: pointer;
+    max-width: 150px;
+}
+
+.header-busca-form select:focus {
+    border-color: #5F9EA0;
+    background-color: #ffffff;
+}
+
+.header-check-perto {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0 4px;
+}
+
+.header-check-perto input[type="checkbox"] {
+    accent-color: #5F9EA0;
+    cursor: pointer;
+}
+
+#btnBusca {
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    background-color: #5F9EA0;
+    color: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+#btnBusca:hover {
+    background-color: #467a7c;
+}
+
+@media (max-width: 1100px) {
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .header-busca-form {
+        order: 3;
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+}

@@ -9,7 +9,7 @@ from geopy.distance import geodesic
 def buscar_hospitais(request):
     cidade_escolhida = request.GET.get('cidade', '').strip()
     plano_id = request.GET.get('plano', '').strip()
-    exame_id = request.GET.get('exame','').strip()
+    exame_id = request.GET.get('exame', '').strip()
     perto = request.GET.get('perto_de_mim') == 'on'
 
     hospitais = Hospital.objects.all()
@@ -23,39 +23,46 @@ def buscar_hospitais(request):
     if exame_id:
         hospitais = hospitais.filter(exames_disponiveis__id=exame_id)
 
-    ordem = []
+    hospitais = hospitais.distinct()
+
     paciente = Paciente.objects.filter(usuario=request.user).first()
+    ponto_paciente = None
 
-    if perto and paciente and paciente.rua:
-        geolocator = Nominatim(user_agent="app_saude_baixada_santista")
-        endereco_busca = f"{paciente.rua}, {paciente.cidade or  'Santos'}, SP, Brasil"
-        local_paciente = geolocator.geocode(endereco_busca)
+    if paciente and (paciente.rua or paciente.cep or paciente.cidade):
+        try:
+            geolocator = Nominatim(user_agent="app_saude_baixada_santista", timeout=5)
+            if paciente.rua:
+                endereco_busca = f"{paciente.rua}, {paciente.cidade or 'Santos'}, SP, Brasil"
+            elif paciente.cep:
+                endereco_busca = f"{paciente.cep}, Brasil"
+            else:
+                endereco_busca = f"{paciente.cidade}, SP, Brasil"
 
-        if local_paciente:
-            ponto_paciente = (local_paciente.latitude, local_paciente.longitude)
+            local_paciente = geolocator.geocode(endereco_busca)
+            if local_paciente:
+                ponto_paciente = (local_paciente.latitude, local_paciente.longitude)
+        except Exception:
+            ponto_paciente = None
 
-            for hospital in hospitais:
-                if hospital.latitude and hospital.longitude:
-                    ponto_hospital = (hospital.latitude, hospital.longitude)
-                    distancia = geodesic(ponto_paciente, ponto_hospital).km
-                    ordem.append({
-                        'hospital': hospital,
-                        'distancia_km': round(distancia, 1)
-                    })
+    ordem = []
+    for hospital in hospitais:
+        distancia_km = None
+        if ponto_paciente and hospital.latitude is not None and hospital.longitude is not None:
+            ponto_hospital = (hospital.latitude, hospital.longitude)
+            distancia_km = round(geodesic(ponto_paciente, ponto_hospital).km, 1)
 
-            ordem.sort(key=lambda item: item ['distancia_km'])
+        ordem.append({
+            'hospital': hospital,
+            'distancia_km': distancia_km
+        })
 
-    else:
-        for hospital in hospitais:
-            ordem.append({
-                'hospital': hospital,
-                'distancia_km': None
-            })
+    if perto:
+        ordem.sort(key=lambda item: (item['distancia_km'] is None, item['distancia_km']))
 
     context = {
         'hospitais_distante': ordem,
-        'planos': PlanoSaude.objects.all,
-        'exames': ExameEspecifico.objects.all,
+        'planos': PlanoSaude.objects.all(),
+        'exames': ExameEspecifico.objects.all(),
         'municipios_baixada': ['Santos', 'São Vicente', 'Praia Grande', 'Cubatão', 'Guarujá', 'Itanhaém', 'Bertioga', 'Mongaguá', 'Peruíbe']
     }
 

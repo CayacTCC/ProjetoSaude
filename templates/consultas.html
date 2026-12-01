@@ -10,29 +10,67 @@
 </head>
 <body>
 
-    <header class="topbar">
-        <a href="{% url 'home_privada' %}" class="brand">
-            <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Cayac Saúde">
-            <div>Cayac <span>Saúde</span></div>
-        </a>
-        <a href="{% url 'pagina_login' %}" class="btn-sair">
-            <i class="fa-solid fa-right-from-bracket"></i> Sair
-        </a>
+    <header class="header">
+        <div class="logo-container">
+            <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo Cayac Saúde" class="logo-img">
+            <span class="logo-text">Cayac <span>Saúde</span></span>
+        </div>
+        <form action="{% url 'buscar_hospitais' %}" method="GET" id="formBusca" class="header-busca-form">
+            <select id="selectCidade" name="cidade" aria-label="Cidade">
+                <option value="">Cidade</option>
+                <option value="Santos" {% if request.GET.cidade == 'Santos' %}selected{% endif %}>Santos</option>
+                <option value="São Vicente" {% if request.GET.cidade == 'São Vicente' %}selected{% endif %}>São Vicente</option>
+                <option value="Praia Grande" {% if request.GET.cidade == 'Praia Grande' %}selected{% endif %}>Praia Grande</option>
+                <option value="Cubatão" {% if request.GET.cidade == 'Cubatão' %}selected{% endif %}>Cubatão</option>
+                <option value="Guarujá" {% if request.GET.cidade == 'Guarujá' %}selected{% endif %}>Guarujá</option>
+                <option value="Itanhaém" {% if request.GET.cidade == 'Itanhaém' %}selected{% endif %}>Itanhaém</option>
+                <option value="Bertioga" {% if request.GET.cidade == 'Bertioga' %}selected{% endif %}>Bertioga</option>
+                <option value="Mongaguá" {% if request.GET.cidade == 'Mongaguá' %}selected{% endif %}>Mongaguá</option>
+                <option value="Peruíbe" {% if request.GET.cidade == 'Peruíbe' %}selected{% endif %}>Peruíbe</option>
+            </select>
+
+            <select id="selectPlano" name="plano" aria-label="Plano de Saúde">
+                <option value="">Plano</option>
+                {% for plano in planos %}
+                    <option value="{{ plano.id }}" {% if request.GET.plano == plano.id|stringformat:"s" %}selected{% endif %}>
+                        {{ plano }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select id="selectExame" name="exame" aria-label="Exame">
+                <option value="">Exame</option>
+                {% for exame in exames %}
+                    <option value="{{ exame.id }}" {% if request.GET.exame == exame.id|stringformat:"s" %}selected{% endif %}>
+                        {{ exame }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label class="header-check-perto" for="checkPerto">
+                <input type="checkbox" id="checkPerto" name="perto_de_mim" {% if request.GET.perto_de_mim == 'on' %}checked{% endif %}>
+                <span>Perto de mim</span>
+            </label>
+
+            <button type="submit" id="btnBusca">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </form>
+
+        <div class="user-action-buttons">
+            <a href="{% url 'logout' %}" class="btn-sair">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+            </a>
+        </div>
     </header>
 
-    <nav class="navbar">
-        <a href="{% url 'home_privada' %}" class="nav-link">
-            <i class="fa-solid fa-house"></i> Início
-        </a>
-        <a href="{% url 'perfil_usuario' %}" class="nav-link">
-            <i class="fa-solid fa-user"></i> Área do Paciente
-        </a>
-        <a href="{% url 'criar_agendamento_sem_hospital' %}" class="nav-link">
-            <i class="fa-regular fa-calendar-plus"></i> Agendamento
-        </a>
-        <a href="{% url 'minhas_consultas' %}" class="nav-link active">
-            <i class="fa-solid fa-list-check"></i> Minhas Consultas
-        </a>
+    <nav class="main-nav">
+        <ul class="nav-links">
+            <li><a href="{% url 'home_privada' %}"><i class="fas fa-home"></i> Início</a></li>
+            <li><a href="{% url 'perfil_usuario' %}"><i class="fas fa-user"></i> Área do Paciente</a></li>
+            <li><a href="{% url 'criar_agendamento_sem_hospital' %}"><i class="fas fa-calendar-plus"></i> Agendamento</a></li>
+            <li><a href="{% url 'minhas_consultas' %}" class="active"><i class="fas fa-list-check"></i> Minhas Consultas</a></li>
+        </ul>
     </nav>
 
     <main class="container">

@@ -20,8 +20,53 @@
             <img src="{% static 'imagens/Logo_CAYAC.png' %}" alt="Logo Cayac Saúde" class="logo-img">
             <span class="logo-text">Cayac <span>Saúde</span></span>
         </div>
+
+        <form action="{% url 'buscar_hospitais' %}" method="GET" id="formBusca" class="header-busca-form">
+            <select id="selectCidade" name="cidade" aria-label="Cidade">
+                <option value="">Cidade</option>
+                <option value="Santos" {% if request.GET.cidade == 'Santos' %}selected{% endif %}>Santos</option>
+                <option value="São Vicente" {% if request.GET.cidade == 'São Vicente' %}selected{% endif %}>São Vicente</option>
+                <option value="Praia Grande" {% if request.GET.cidade == 'Praia Grande' %}selected{% endif %}>Praia Grande</option>
+                <option value="Cubatão" {% if request.GET.cidade == 'Cubatão' %}selected{% endif %}>Cubatão</option>
+                <option value="Guarujá" {% if request.GET.cidade == 'Guarujá' %}selected{% endif %}>Guarujá</option>
+                <option value="Itanhaém" {% if request.GET.cidade == 'Itanhaém' %}selected{% endif %}>Itanhaém</option>
+                <option value="Bertioga" {% if request.GET.cidade == 'Bertioga' %}selected{% endif %}>Bertioga</option>
+                <option value="Mongaguá" {% if request.GET.cidade == 'Mongaguá' %}selected{% endif %}>Mongaguá</option>
+                <option value="Peruíbe" {% if request.GET.cidade == 'Peruíbe' %}selected{% endif %}>Peruíbe</option>
+            </select>
+
+            <select id="selectPlano" name="plano" aria-label="Plano de Saúde">
+                <option value="">Plano</option>
+                {% for plano in planos %}
+                    <option value="{{ plano.id }}" {% if request.GET.plano == plano.id|stringformat:"s" %}selected{% endif %}>
+                        {{ plano }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select id="selectExame" name="exame" aria-label="Exame">
+                <option value="">Exame</option>
+                {% for exame in exames %}
+                    <option value="{{ exame.id }}" {% if request.GET.exame == exame.id|stringformat:"s" %}selected{% endif %}>
+                        {{ exame }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label class="header-check-perto" for="checkPerto">
+                <input type="checkbox" id="checkPerto" name="perto_de_mim" {% if request.GET.perto_de_mim == 'on' %}checked{% endif %}>
+                <span>Perto de mim</span>
+            </label>
+
+            <button type="submit" id="btnBusca">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </form>
+
         <div class="user-action-buttons">
-            <a href="{% url 'pagina_login' %}" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            <a href="{% url 'logout' %}" class="btn-sair">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+            </a>
         </div>
     </header>
 

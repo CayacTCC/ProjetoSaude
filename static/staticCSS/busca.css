@@ -3,15 +3,25 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    flex-wrap: wrap;
+}
+
+.header .logo-container {
+    flex: 1 1 0;
+    min-width: fit-content;
+}
+
+.header .user-action-buttons {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: flex-end;
+    min-width: fit-content;
 }
 
 .header-busca-form {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex: 1;
     justify-content: center;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -69,4 +79,16 @@
 
 #btnBusca:hover {
     background-color: #467a7c;
+}
+
+@media (max-width: 1100px) {
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .header-busca-form {
+        order: 3;
+        width: 100%;
+        margin-top: 0.5rem;
+    }
 }
