@@ -1,31 +1,32 @@
 document.addEventListener('DOMContentLoaded', function () {
-    var selectTipo = document.getElementById('tipo_atendimento');
-    var selectCidade = document.getElementById('cidade_select');
-    var campoHospital = document.getElementById('hospital_id');
-    var selectExame = document.getElementById('exame_id');
-    var selectMedico = document.getElementById('medico_id');
-    var inputData = document.getElementById('data');
-    var selectHorario = document.getElementById('horario');
+    const selectTipo = document.getElementById('tipo_atendimento');
+    const selectCidade = document.getElementById('cidade_select');
+    const campoHospital = document.getElementById('hospital_id');
+    const selectExame = document.getElementById('exame_id');
+    const selectMedico = document.getElementById('medico_id');
+    const inputData = document.getElementById('data');
+    const selectHorario = document.getElementById('horario');
 
-    var boxDescricao = document.getElementById('exame-descricao-box');
-    var tituloDescricao = document.getElementById('exame-descricao-titulo');
-    var textoDescricao = document.getElementById('exame-descricao-texto');
+    const boxDescricao = document.getElementById('exame-descricao-box');
+    const tituloDescricao = document.getElementById('exame-descricao-titulo');
+    const textoDescricao = document.getElementById('exame-descricao-texto');
 
     if (!campoHospital || !selectExame) return;
 
-    var urlHospitais = campoHospital.dataset.urlHospitais;
-    var urlExamesTemplate = campoHospital.dataset.urlExamesBase;
-    var urlMedicosTemplate = campoHospital.dataset.urlMedicosBase;
-    var urlHorarios = campoHospital.dataset.urlHorarios;
+    const hospitalEhFixo = campoHospital.tagName !== 'SELECT';
+    const urlHospitais = campoHospital.dataset.urlHospitais;
+    const urlExamesTemplate = campoHospital.dataset.urlExamesBase;
+    const urlMedicosTemplate = campoHospital.dataset.urlMedicosBase;
+    const urlHorarios = campoHospital.dataset.urlHorarios;
 
     function parseDataLocal(isoStr) {
         if (!isoStr || typeof isoStr !== 'string') return null;
-        var partes = isoStr.split('-');
+        const partes = isoStr.split('-');
         if (partes.length !== 3) return null;
-        var anoStr = partes[0];
-        var ano = parseInt(anoStr, 10);
-        var mes = parseInt(partes[1], 10) - 1;
-        var dia = parseInt(partes[2], 10);
+        const anoStr = partes[0];
+        const ano = parseInt(anoStr, 10);
+        const mes = parseInt(partes[1], 10) - 1;
+        const dia = parseInt(partes[2], 10);
         if (isNaN(ano) || isNaN(mes) || isNaN(dia)) return null;
         return {
             date: new Date(ano, mes, dia, 0, 0, 0, 0),
@@ -34,31 +35,31 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getHojeDataLocal() {
-        var agora = new Date();
+        const agora = new Date();
         return new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0, 0);
     }
 
     function formatarIsoLocal(dataObj) {
-        var ano = dataObj.getFullYear();
-        var mes = String(dataObj.getMonth() + 1).padStart(2, '0');
-        var dia = String(dataObj.getDate()).padStart(2, '0');
-        return ano + '-' + mes + '-' + dia;
+        const ano = dataObj.getFullYear();
+        const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+        const dia = String(dataObj.getDate()).padStart(2, '0');
+        return `${ano}-${mes}-${dia}`;
     }
 
-    var hojeData = getHojeDataLocal();
+    const hojeData = getHojeDataLocal();
     if (inputData && !inputData.min) {
         inputData.min = formatarIsoLocal(hojeData);
     }
 
     function resetarHorarios(textoPadrao) {
         if (!selectHorario) return;
-        selectHorario.innerHTML = '<option value="">' + (textoPadrao || 'Selecione a data primeiro...') + '</option>';
+        selectHorario.innerHTML = `<option value="">${textoPadrao || 'Selecione a data primeiro...'}</option>`;
         selectHorario.disabled = true;
     }
 
     function resetarMedicos(textoPadrao) {
         if (!selectMedico) return;
-        selectMedico.innerHTML = '<option value="">' + (textoPadrao || 'Selecione o exame primeiro...') + '</option>';
+        selectMedico.innerHTML = `<option value="">${textoPadrao || 'Selecione o exame primeiro...'}</option>`;
         selectMedico.disabled = true;
         resetarHorarios('Selecione a data primeiro...');
     }
@@ -66,8 +67,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function atualizarDescricaoExame() {
         if (!boxDescricao || !tituloDescricao || !textoDescricao) return;
 
-        var opcaoSelecionada = selectExame.options[selectExame.selectedIndex];
-        var descricao = opcaoSelecionada && opcaoSelecionada.dataset.descricao
+        const opcaoSelecionada = selectExame.options[selectExame.selectedIndex];
+        const descricao = opcaoSelecionada && opcaoSelecionada.dataset.descricao
             ? opcaoSelecionada.dataset.descricao.trim()
             : '';
 
@@ -86,17 +87,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (textoPadrao === undefined) textoPadrao = 'Selecione o hospital primeiro...';
         if (habilitar === undefined) habilitar = false;
 
-        selectExame.innerHTML = '<option value="">' + textoPadrao + '</option>';
+        selectExame.innerHTML = `<option value="">${textoPadrao}</option>`;
         selectExame.disabled = !habilitar;
         atualizarDescricaoExame();
         resetarMedicos('Selecione o exame primeiro...');
     }
 
     function resetarHospitais(textoPadrao) {
+        if (hospitalEhFixo) return;
         if (textoPadrao === undefined) textoPadrao = 'Selecione a cidade primeiro...';
-        if (campoHospital.tagName !== 'SELECT') return;
 
-        campoHospital.innerHTML = '<option value="">' + textoPadrao + '</option>';
+        campoHospital.innerHTML = `<option value="">${textoPadrao}</option>`;
         campoHospital.disabled = true;
         resetarExames('Selecione o hospital primeiro...', false);
     }
@@ -108,21 +109,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         resetarMedicos('Carregando médicos do exame...');
-        var url = urlMedicosTemplate.replace('/0/', '/' + hospitalId + '/') +
-            '?exame_id=' + encodeURIComponent(exameId);
+        const url = `${urlMedicosTemplate.replace('/0/', `/${hospitalId}/`)}?exame_id=${encodeURIComponent(exameId)}`;
 
         fetch(url)
             .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })
             .then(function (data) {
                 if (data.medicos && data.medicos.length > 0) {
                     selectMedico.innerHTML = '<option value="">Selecione um médico...</option>';
                     data.medicos.forEach(function (med) {
-                        var opt = document.createElement('option');
+                        const opt = document.createElement('option');
                         opt.value = med.id;
-                        opt.textContent = med.nome + ' (' + med.area + ')';
+                        opt.textContent = `${med.nome} (${med.area})`;
                         selectMedico.appendChild(opt);
                     });
                     selectMedico.disabled = false;
@@ -141,20 +141,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function carregarHorarios(opcoes) {
-        var mostrarAlerta = opcoes && opcoes.mostrarAlerta === true;
+        const mostrarAlerta = opcoes && opcoes.mostrarAlerta === true;
 
         if (!selectHorario || !urlHorarios || !inputData || !inputData.value) {
             resetarHorarios('Selecione a data primeiro...');
             return;
         }
 
-        var infoData = parseDataLocal(inputData.value);
+        const infoData = parseDataLocal(inputData.value);
         if (!infoData) {
             resetarHorarios('Escolha uma data válida...');
             return;
         }
 
-        // Ainda está digitando o ano (ex: 0002): espera terminar de digitar
         if (!infoData.anoCompleto) {
             resetarHorarios('Complete o ano da data...');
             return;
@@ -169,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        var hospitalId = campoHospital.value;
+        const hospitalId = campoHospital.value;
         if (!hospitalId) {
             resetarHorarios('Selecione o hospital primeiro...');
             return;
@@ -181,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         resetarHorarios('Carregando horários...');
-        var params = new URLSearchParams({
+        const params = new URLSearchParams({
             hospital_id: hospitalId,
             data: inputData.value
         });
@@ -190,16 +189,16 @@ document.addEventListener('DOMContentLoaded', function () {
             params.append('medico_id', selectMedico.value);
         }
 
-        fetch(urlHorarios + '?' + params.toString())
+        fetch(`${urlHorarios}?${params.toString()}`)
             .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })
             .then(function (data) {
                 if (data.horarios && data.horarios.length > 0) {
                     selectHorario.innerHTML = '<option value="">Selecione um horário...</option>';
                     data.horarios.forEach(function (hora) {
-                        var opt = document.createElement('option');
+                        const opt = document.createElement('option');
                         opt.value = hora;
                         opt.textContent = hora;
                         selectHorario.appendChild(opt);
@@ -227,18 +226,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         resetarExames('Carregando exames...', false);
-        var urlExames = urlExamesTemplate.replace('/0/', '/' + hospitalId + '/');
+        const urlExames = urlExamesTemplate.replace('/0/', `/${hospitalId}/`);
 
         fetch(urlExames)
             .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })
             .then(function (data) {
                 if (data.exames && data.exames.length > 0) {
                     selectExame.innerHTML = '<option value="">Selecione um exame...</option>';
                     data.exames.forEach(function (exame) {
-                        var opt = document.createElement('option');
+                        const opt = document.createElement('option');
                         opt.value = exame.id;
                         opt.textContent = exame.nome;
                         opt.dataset.descricao = exame.descricao || '';
@@ -256,7 +255,46 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
+    function validarCompatibilidadeHospitalFixo() {
+        if (!hospitalEhFixo || !selectTipo || !selectTipo.value || !urlHospitais || !selectCidade) {
+            return;
+        }
+
+        const cidade = selectCidade.value;
+        if (!cidade) return;
+
+        const params = new URLSearchParams({
+            cidade: cidade,
+            tipo_atendimento: selectTipo.value
+        });
+
+        fetch(`${urlHospitais}?${params.toString()}`)
+            .then(function (res) {
+                if (!res.ok) return null;
+                return res.json();
+            })
+            .then(function (data) {
+                if (!data || !Array.isArray(data.hospitais)) return;
+                const aceito = data.hospitais.some(function (h) {
+                    return String(h.id) === String(campoHospital.value);
+                });
+                if (!aceito && selectExame && !selectExame.disabled) {
+                    // Mantém exames carregados, mas avisa o usuário no console/título sem travar o campo
+                    selectExame.title = 'Atenção: verifique se este hospital atende a modalidade selecionada.';
+                }
+            })
+            .catch(function () {});
+    }
+
     function carregarHospitais(cidade) {
+        if (hospitalEhFixo) {
+            if (campoHospital.value && selectExame.options.length <= 1) {
+                carregarExames(campoHospital.value);
+            }
+            validarCompatibilidadeHospitalFixo();
+            return;
+        }
+
         resetarExames('Selecione o hospital primeiro...', false);
 
         if (!cidade) {
@@ -269,24 +307,24 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        var tipoAtendimento = selectTipo ? selectTipo.value : '';
+        const tipoAtendimento = selectTipo ? selectTipo.value : '';
         resetarHospitais('Carregando hospitais...');
 
-        var params = new URLSearchParams({
+        const params = new URLSearchParams({
             cidade: cidade,
             tipo_atendimento: tipoAtendimento
         });
 
-        fetch(urlHospitais + '?' + params.toString())
+        fetch(`${urlHospitais}?${params.toString()}`)
             .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })
             .then(function (data) {
                 campoHospital.innerHTML = '<option value="">Selecione um hospital...</option>';
                 if (data.hospitais && data.hospitais.length > 0) {
                     data.hospitais.forEach(function (hosp) {
-                        var opt = document.createElement('option');
+                        const opt = document.createElement('option');
                         opt.value = hosp.id;
                         opt.textContent = hosp.nome;
                         campoHospital.appendChild(opt);
@@ -304,6 +342,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (selectTipo) {
         selectTipo.addEventListener('change', function () {
+            if (hospitalEhFixo) {
+                if (campoHospital.value && selectExame.disabled) {
+                    carregarExames(campoHospital.value);
+                }
+                validarCompatibilidadeHospitalFixo();
+                return;
+            }
+
             if (selectCidade && selectCidade.value) {
                 carregarHospitais(selectCidade.value);
             } else {
@@ -312,13 +358,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    if (selectCidade) {
+    if (selectCidade && !hospitalEhFixo) {
         selectCidade.addEventListener('change', function (e) {
             carregarHospitais(e.target.value);
         });
     }
 
-    if (campoHospital.tagName === 'SELECT') {
+    if (!hospitalEhFixo) {
         campoHospital.addEventListener('change', function (e) {
             carregarExames(e.target.value);
         });

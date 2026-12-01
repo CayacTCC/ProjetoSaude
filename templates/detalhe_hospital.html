@@ -149,7 +149,7 @@
                                 {% endif %}
 
                                 <div class="hospital-acoes">
-                                    <a href="{% url 'criar_agendamento_sem_hospital' %}" class="btn-acao">
+                                    <a href="{% url 'criar_agendamento' hospital.id %}" class="btn-acao">
                                         <i class="fas fa-calendar-check"></i> Agendar Consulta / Exame
                                     </a>
                                 </div>

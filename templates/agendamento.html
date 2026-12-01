@@ -98,64 +98,76 @@
                 {% csrf_token %}
 
                 <div class="form-group full-width">
-                    <label for="tipo_atendimento">Modalidade de Atendimento</label>
-                    <select id="tipo_atendimento" name="tipo_atendimento" required>
-                        <option value="">Selecione...</option>
-                        {% if paciente.plano_de_saude %}
-                            <option value="PLANO">Usar meu plano de saúde ({{ paciente.plano_de_saude.nome }})</option>
-                        {% else %}
-                            <option value="PLANO" disabled>Usar meu plano de saúde (nenhum plano cadastrado no perfil)</option>
-                        {% endif %}
-                            <option value="SUS">SUS</option>
-                            <option value="PARTICULAR">Particular</option>
-                    </select>
-                </div>
-
-                    <div class="form-group">
-                        <label for="cidade_select">Cidade</label>
-                        {% if hospital %}
-                            <input type="text" value="{{ hospital.cidade }}" readonly class="input-readonly">
-                        {% else %}
-                            <select id="cidade_select" name="cidade" required>
-                                <option value="">Selecione uma cidade primeiro...</option>
-                                {% for c in cidades %}
-                                    <option value="{{ c }}">{{ c }}</option>
-                                {% endfor %}
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="tipo_atendimento">Modalidade de Atendimento</label>
+                            <select id="tipo_atendimento" name="tipo_atendimento" required>
+                                <option value="">Selecione...</option>
+                                {% if paciente.plano_de_saude %}
+                                    <option value="PLANO">Usar meu plano de saúde ({{ paciente.plano_de_saude.nome }})</option>
+                                {% else %}
+                                    <option value="PLANO" disabled>Usar meu plano de saúde (nenhum plano cadastrado no perfil)</option>
+                                {% endif %}
+                                <option value="SUS">SUS</option>
+                                <option value="PARTICULAR">Particular</option>
                             </select>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="hospital_id">Hospital</label>
-                        {% if hospital %}
-                            <input type="text" value="{{ hospital.nome }}" readonly class="input-readonly">
-                            <input type="hidden" name="hospital_id" id="hospital_id" value="{{ hospital.id }}"
-                                   data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
-                                   data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
-                                   data-url-horarios="{% url 'api_horarios_disponiveis' %}">
-                        {% else %}
-                            <select name="hospital_id" id="hospital_id" required disabled
-                                    data-url-hospitais="{% url 'api_hospitais_por_cidade' %}"
-                                    data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
-                                    data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
-                                    data-url-horarios="{% url 'api_horarios_disponiveis' %}">
-                                <option value="">Selecione a cidade primeiro...</option>
-                            </select>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label for="exame_id">Exame / Especialidade</label>
-                        <select name="exame_id" id="exame_id" disabled required>
-                            <option value="">Selecione o hospital primeiro...</option>
-                        </select>
-
-                        <div id="exame-descricao-box" class="exame-descricao-box" style="display: none;">
-                            <strong id="exame-descricao-titulo"></strong>
-                            <p id="exame-descricao-texto"></p>
                         </div>
-                    </div>
-
+                    
+                        <div class="form-group">
+                            <label for="cidade_select">Cidade</label>
+                            {% if hospital %}
+                                <input type="text" id="cidade_select" name="cidade" value="{{ hospital.cidade }}" readonly class="input-readonly">
+                            {% else %}
+                                <select id="cidade_select" name="cidade" required>
+                                    <option value="">Selecione uma cidade primeiro...</option>
+                                    {% for c in cidades %}
+                                        <option value="{{ c }}">{{ c }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% endif %}
+                        </div>
+    
+                        <div class="form-group">
+                            <label for="hospital_id">Hospital</label>
+                            {% if hospital %}
+                                <input type="text" id="hospital_nome_readonly" value="{{ hospital.nome }}" readonly class="input-readonly">
+                                <input type="hidden" name="hospital_id" id="hospital_id" value="{{ hospital.id }}"
+                                       data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
+                                       data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
+                                       data-url-horarios="{% url 'api_horarios_disponiveis' %}">
+                            {% else %}
+                                <select name="hospital_id" id="hospital_id" required disabled
+                                        data-url-hospitais="{% url 'api_hospitais_por_cidade' %}"
+                                        data-url-exames-base="{% url 'api_exames_por_hospital' 0 %}"
+                                        data-url-medicos-base="{% url 'api_medicos_por_hospital' 0 %}"
+                                        data-url-horarios="{% url 'api_horarios_disponiveis' %}">
+                                    <option value="">Selecione a cidade primeiro...</option>
+                                </select>
+                            {% endif %}
+                        </div>
+    
+                        <div class="form-group full-width">
+                            <label for="exame_id">Exame / Especialidade</label>
+                            {% if hospital %}
+                                <select name="exame_id" id="exame_id" required>
+                                    <option value="">Selecione um exame...</option>
+                                    {% for exame in hospital.exames_disponiveis.all %}
+                                        <option value="{{ exame.id }}" data-descricao="{{ exame.descricao|default:''|escape }}">
+                                            {{ exame.nome }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <select name="exame_id" id="exame_id" disabled required>
+                                    <option value="">Selecione o hospital primeiro...</option>
+                                </select>
+                            {% endif %}
+    
+                            <div id="exame-descricao-box" class="exame-descricao-box" style="display: none;">
+                                <strong id="exame-descricao-titulo"></strong>
+                                <p id="exame-descricao-texto"></p>
+                            </div>
+                        </div>
                     <div class="form-group full-width">
                         <label for="medico_id">Médico Responsável</label>
                         <select name="medico_id" id="medico_id" disabled>
